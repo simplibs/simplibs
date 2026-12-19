@@ -4,153 +4,257 @@
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 [![Licence](https://img.shields.io/badge/licence-MIT-green)](https://github.com/simplibs/simplibs/blob/main/LICENSE)
 
-**The root of the `simplibs` ecosystem — a namespace, not a library.**
+**A family of small, single-purpose Python libraries — and the map to all of them.**
 
-`simplibs` carries no logic of its own. It exists purely to anchor the `simplibs.*`
-namespace that every library in this ecosystem shares, so that `simplibs.exception`,
-`simplibs.rules`, `simplibs.validate`, `simplibs.types`, and `simplibs.actions` all
-live under one coherent root instead of colliding, unrelated top-level packages. If
-you're looking for something to `pip install` and *use*, you want one of the libraries
-below — this page is a map of how they fit together.
-
----
-
-## 🧭 The Core Philosophy
-
-`simplibs` (Simple Libraries) is a family of small, single-purpose Python libraries
-that build on each other in layers. Rather than one large library where everything is
-entangled, each `simplibs` package solves exactly one problem well, and the next
-package up reuses it rather than reinventing it. Every layer shares the same
-engineering philosophy — described in full at the bottom of this page — and, just as
-importantly, every layer is usable entirely on its own: needing `simplibs-rules`
-doesn't mean adopting the whole ecosystem.
+`simplibs` (Simple Libraries) is a collection of 27 small Python libraries that share one namespace, `simplibs.*`, one
+engineering philosophy and one way of being built. Each library does one job well, the next one up reuses it instead of
+reinventing it, and every one of them can be installed on its own. This page is the root of the ecosystem: `simplibs`
+itself is a namespace, not a library, and carries no code. If you are looking for something to `pip install` and *use*,
+you want one of the libraries below.
 
 ---
 
-## 🏛️ The Layers
+## 🧭 What simplibs is
 
-### 1. [`simplibs-exception`](https://pypi.org/project/simplibs-exception/) — the shared diagnostic language
+* **What it is.** 27 libraries in seven groups — validation and structured errors, objects, text, files, terminal,
+  developer tools and a file extractor — plus `simplibs-guide` for those who build libraries of the system.
+* **What `pip install simplibs` gives you.** Nothing to use: this package contains no code. Install the libraries you need
+  with `pip install simplibs-<name>`.
+* **How you import.** `simplibs-<name>` provides `simplibs.<name>`; hyphens become underscores, so
+  `simplibs-extractor-python` provides `simplibs.extractor_python`.
+* **Requirements.** Python 3.11 or newer, MIT licence, and no third-party runtime dependencies. The only optional extras
+  are `pytest` for the testing kits and `pyyaml` for reading YAML in `simplibs-object`.
+* **Independent, but layered.** Every library is installable alone and pulls in only the simplibs libraries below it.
+  Dependencies point one way and never form a cycle.
+* **One style.** The libraries are built and documented by the same guide, so their READMEs, errors and naming look and
+  behave alike.
+* **Status.** Libraries are revised one by one against the guide and released as 1.x; the tables below show which are
+  there already.
 
-The foundation everything else is built on. A standard Python exception tells you
-*where* code broke, but leaves you guessing *what* was actually wrong and *how* to fix
-it. `simplibs-exception` turns a crash into a structured diagnostic card instead — a
-clear `expected` vs. `value`, a `problem` statement, and concrete `how_to_fix` steps —
-plus a ready-made family of exception types (`ParamError`, `ValidationError`, ...)
-every other `simplibs` library raises instead of inventing its own.
-
-### 2. [`simplibs-rules`](https://pypi.org/project/simplibs-rules/) — the shared language for defining conditions
-
-Built on `exception`. A `Rule` answers exactly one question — *"does this value
-satisfy me?"* — and nothing else; it never transforms or coerces a value. Rules
-compose with plain Python operators (`is_integer & greater_than(0)`, `is_string |
-is_none`, `~is_blank`), and a failing rule produces the same structured diagnostic
-card `exception` defines. Because rules can also describe whole typing constructs
-(`list[int]`, `dict[str, int] | None`, ...), they serve two purposes at once:
-validating values, and — one layer up — defining types.
-
-### 3. [`simplibs-validate`](https://pypi.org/project/simplibs-validate/) — automating validation
-
-Built on `rules`. Where `rules` gives you the building blocks, `validate` removes the
-need to call them by hand everywhere. Its central tool, `@validate_call`, reads a
-function's own type annotations and validates every call against them automatically —
-no validation code inside the function body at all. Alongside it: `validate_dataclass`
-(the same idea for dataclasses) and `log_this` (automatic entry/exit/timing/exception
-logging, with no logging code of your own).
-
-### 4. [`simplibs-types`](https://pypi.org/project/simplibs-types/) — reusable, named types
-
-Built on `rules`. The last piece: naming a type constraint once instead of repeating
-it everywhere (`PositiveInt` instead of `Annotated[int, greater_than(0)]` at every
-call site). Built directly on plain `Annotated` definitions — parameter-free types get
-full IDE/autocomplete support, and the library carries no dependency on `validate`.
-
-### 5. [`simplibs-actions`](https://pypi.org/project/simplibs-actions/) — composable pipeline steps
-
-Built on `rules`, `validate`, `exception`, and `types` together — the newest, and
-currently topmost, layer. Where the layers below answer "is this value valid", `actions`
-answers a different question: *"run this step over a value, and hand the result to the
-next step in line."* An `Action` is exactly that — one step, wrapped into an object —
-and actions compose with the same operator-based style as rules: `step_a >> step_b`
-(sequence), `step_a & step_b` (parallel), `step_a | step_b` (fallback). Any ordinary
-function becomes a fully validated, logged, diagnostics-ready `Action` with a single
-decorator (`@to_action`). This layer is both an endpoint (nothing more abstract than
-"run a step, get a result" is needed) and a foundation — further `simplibs` libraries
-build their own domain-specific actions directly on top of it.
-
----
-
-## 🛠️ How the Layers Fit Together
-
-```
-simplibs-exception   ◄── structured diagnostics — the shared language every layer raises errors in
-        ▲
-simplibs-rules        ◄── composable conditions (Rule), built on exception
-        ▲
-   ┌────┴────┐
-   │         │
-simplibs-   simplibs-
-validate     types      ◄── automatic validation, and named types — both built on rules
-   │         │
-   └────┬────┘
-        ▲
-simplibs-actions      ◄── composable pipeline steps (Action), built on all of the above
+```bash
+pip install simplibs-types simplibs-validate
 ```
 
-Each arrow means "built on", not "requires the whole stack" — every library above is
-independently installable and useful on its own.
+```python
+from simplibs.types import int_positive, str_email
+from simplibs.validate import validate_call
+
+@validate_call
+def register(age: int_positive, email: str_email) -> None:
+    ...
+
+register(25, "user@example.com")   # validated automatically
+register(-5, "not-an-email")       # raises ValidationError
+```
 
 ---
 
-## 🔗 The Libraries
+## 💡 Why simplibs
 
-| Library | Layer | What it gives you |
-|---|---|---|
-| [`simplibs-exception`](https://pypi.org/project/simplibs-exception/) | 1 | Structured, diagnostic exceptions instead of bare tracebacks. |
-| [`simplibs-rules`](https://pypi.org/project/simplibs-rules/) | 2 | Composable `Rule` predicates (`&`, `\|`, `~`) with structured diagnostics on failure. |
-| [`simplibs-validate`](https://pypi.org/project/simplibs-validate/) | 3 | `@validate_call`/`@validate_dataclass`/`@log_this` — automatic validation and logging from type annotations. |
-| [`simplibs-types`](https://pypi.org/project/simplibs-types/) | 4 | Reusable, named validated types, built on plain `Annotated`. |
-| [`simplibs-actions`](https://pypi.org/project/simplibs-actions/) | 5 | Composable `Action` pipeline steps (`>>`, `&`, `\|`), built on everything above. |
+* **Small pieces that snap together.** The same operators mean the same thing everywhere: rules combine with `&`, `|`
+  and `~`; pipeline actions with `>>`, `&` and `|`; regular-expression nodes, Markdown nodes and terminal styles with `+`.
+* **Function first.** Where it fits — paths, files, text, serialization — every operation is a plain function first, then a
+  composable `Rule` and a pipeline `Action`. You can use the functions without ever touching either.
+* **Errors that explain themselves.** A failure is a structured card, not a bare traceback: what went wrong, what the code
+  received, and how to fix it.
+* **Safe defaults.** Writes are atomic, directory scans never follow a link into a cycle, text is matched literally,
+  and styles disappear on their own when the output is a pipe or a file.
+* **Install only what you use.** Each library brings just its own tree of simplibs dependencies, nothing from outside.
+* **Readable at a glance.** Code is split into small, self-contained units named after the task they do, and every
+  library is documented the same way: a main README and helper READMEs with the full reference.
+
+---
+
+## 📚 The libraries
+
+Seven groups, from the foundation up. Each group has an overview page with every tool of its libraries.
+*Production* means version 1.x, already revised against the guide; *In upgrade* means working and published, still on its
+way to 1.0.
+
+### 🧱 Core — the base everything else stands on
+
+Shared sentinels, structured errors, validation rules, ready-made validation, named types and pipeline actions.
+[Group overview →](https://github.com/simplibs/simplibs/blob/main/docs/README_SIMPLIBS_CORE.md)
+
+| Library | Version | Status | What it gives you |
+|---------|---------|--------|-------------------|
+| [`simplibs-sentinels`](https://pypi.org/project/simplibs-sentinels/) | 1.0.0 | Production | Four shared sentinel values that keep "not given" apart from `None`. |
+| [`simplibs-exception`](https://pypi.org/project/simplibs-exception/) | 1.3.0 | Production | An exception that reports what went wrong, what it got and how to fix it. |
+| [`simplibs-rules`](https://pypi.org/project/simplibs-rules/) | 0.5.1 | In upgrade | Composable validation rules — pure predicates, no transformation. |
+| [`simplibs-validate`](https://pypi.org/project/simplibs-validate/) | 0.4.2 | In upgrade | Entry points, ready-made validators and self-validating decorators. |
+| [`simplibs-types`](https://pypi.org/project/simplibs-types/) | 0.2.0 | In upgrade | Named, reusable validated types, built on the rules. |
+| [`simplibs-actions`](https://pypi.org/project/simplibs-actions/) | 0.2.3 | In upgrade | Ordinary functions turned into composable pipeline steps. |
+
+### 🧬 Object family — deterministic objects from declarations
+
+A validated value of one type, a value calculated from other values and kept in step with them, and the behaviours you add
+one at a time.
+[Group overview →](https://github.com/simplibs/simplibs/blob/main/docs/README_SIMPLIBS_OBJECT_FAMILY.md)
+
+| Library | Version | Status | What it gives you |
+|---------|---------|--------|-------------------|
+| [`simplibs-base`](https://pypi.org/project/simplibs-base/) | 1.0.0 | Production | The engine of declarative classes: write-once metadata, checked mixins, instance building. |
+| [`simplibs-constant`](https://pypi.org/project/simplibs-constant/) | 0.1.0 | In upgrade | One value of one type, with a default and a rule, checked before it can be used wrong. |
+| [`simplibs-object`](https://pypi.org/project/simplibs-object/) | 0.2.0 | In upgrade | Composite constants: a value calculated from inner constants, split back into them. |
+| [`simplibs-mixins`](https://pypi.org/project/simplibs-mixins/) | 1.0.0 | Production | Behaviours composed onto constants and objects: compare, calculate, copy, serialize, undo. |
+
+### 📝 Text, patterns and Markdown
+
+Build regular expressions from objects, reach for a vocabulary of ready-made patterns, change a text with small safe
+steps and write well-formed Markdown.
+[Group overview →](https://github.com/simplibs/simplibs/blob/main/docs/README_SIMPLIBS_TEXT.md)
+
+| Library | Version | Status | What it gives you |
+|---------|---------|--------|-------------------|
+| [`simplibs-regex`](https://pypi.org/project/simplibs-regex/) | 0.4.1 | In upgrade | Compose regular expressions as Python objects that compile to an ordinary `re.Pattern`. |
+| [`simplibs-patterns`](https://pypi.org/project/simplibs-patterns/) | 0.1.0 | In upgrade | A ready-made vocabulary of regular expressions — dates, numbers, URLs, identifiers, formats. |
+| [`simplibs-text`](https://pypi.org/project/simplibs-text/) | 0.2.0 | In upgrade | Small safe steps that turn one text into another, as functions and as pipeline actions. |
+| [`simplibs-markdown`](https://pypi.org/project/simplibs-markdown/) | 0.1.0 | In upgrade | Markdown built from named, validated nodes that write escaped, well-formed text. |
+
+### 📁 Paths, files and data
+
+Paths you can trust, file content you can trust, and objects turned into data and back.
+[Group overview →](https://github.com/simplibs/simplibs/blob/main/docs/README_SIMPLIBS_FILES_DATA.md)
+
+| Library | Version | Status | What it gives you |
+|---------|---------|--------|-------------------|
+| [`simplibs-path`](https://pypi.org/project/simplibs-path/) | 0.2.0 | In upgrade | Normalize, check, ensure and scan paths and directory trees, without surprises. |
+| [`simplibs-file`](https://pypi.org/project/simplibs-file/) | 0.1.0 | In upgrade | Read, write, copy and inspect file content; writes are atomic by default. |
+| [`simplibs-serialize`](https://pypi.org/project/simplibs-serialize/) | 0.1.1 | In upgrade | Objects out as plain data, typed objects back; the annotation is the schema. |
+
+### 💻 Terminal and logging
+
+Styles for terminal text, the conversation with the person at the keyboard, and a logger that works the moment you create it.
+[Group overview →](https://github.com/simplibs/simplibs/blob/main/docs/README_SIMPLIBS_TERMINAL.md)
+
+| Library | Version | Status | What it gives you |
+|---------|---------|--------|-------------------|
+| [`simplibs-style`](https://pypi.org/project/simplibs-style/) | 0.1.0 | In upgrade | Terminal styles as plain Python objects, defined once and applied safely. |
+| [`simplibs-cli`](https://pypi.org/project/simplibs-cli/) | 0.1.0 | In upgrade | Prompts that ask again until the answer is acceptable, and the small parts of a command-line program. |
+| [`simplibs-logger`](https://pypi.org/project/simplibs-logger/) | 0.1.0 | In upgrade | A ready-to-use logger built on the standard `logging` module. |
+
+### 🛠️ Developer utilities
+
+Two stand-alone tools for the work around your code.
+[Group overview →](https://github.com/simplibs/simplibs/blob/main/docs/README_SIMPLIBS_DEV_UTILITIES.md)
+
+| Library | Version | Status | What it gives you |
+|---------|---------|--------|-------------------|
+| [`simplibs-randomize`](https://pypi.org/project/simplibs-randomize/) | 1.0.0 | Production | A realistic value for any type hint, nested types included, from an extensible registry. |
+| [`simplibs-signature`](https://pypi.org/project/simplibs-signature/) | 0.3.0 | In upgrade | Build, copy and change the signature a function reports, and keep it valid. |
+
+### 🗂️ Extractor suite — a folder in, one document out
+
+The command, library and script that gather the text files of a folder into one cleaned document, with one add-on per
+language.
+[Group overview →](https://github.com/simplibs/simplibs/blob/main/docs/README_SIMPLIBS_EXTRACTOR.md)
+
+| Library | Version | Status | What it gives you |
+|---------|---------|--------|-------------------|
+| [`simplibs-extractor`](https://pypi.org/project/simplibs-extractor/) | 0.2.0 | In upgrade | The core: selection, cleaning, rendering, writing and a report of every file. |
+| [`simplibs-extractor-python`](https://pypi.org/project/simplibs-extractor-python/) | 0.1.0 | In upgrade | Python: comments, docstrings, imports, decorators and outlines. |
+| [`simplibs-extractor-javascript`](https://pypi.org/project/simplibs-extractor-javascript/) | 0.1.0 | In upgrade | JavaScript and TypeScript, React included: comments, imports, requires, exports. |
+| [`simplibs-extractor-css`](https://pypi.org/project/simplibs-extractor-css/) | 0.1.0 | In upgrade | CSS, SCSS and Less: comments, imports and an outline of selectors. |
+| [`simplibs-extractor-html`](https://pypi.org/project/simplibs-extractor-html/) | 0.1.0 | In upgrade | HTML, Django and Jinja: comments, whitespace, outlines, and the code inside a page. |
+
+### 🏗️ For library authors
+
+| Library | Version | Status | What it gives you |
+|---------|---------|--------|-------------------|
+| [`simplibs-guide`](https://pypi.org/project/simplibs-guide/) | 0.2.0 | In upgrade | The guides, templates and tools for building a library of the system: `simplibs-guide new` makes the files, `simplibs-guide check` lists what is not ready for the upload. |
+
+---
+
+## 🧩 How they fit together
+
+Everything stands on **Core**. `simplibs-sentinels` and `simplibs-exception` sit at the very bottom; every other library
+builds on `simplibs-exception`, and many on the rules and actions above it. Each group then adds its own layer, and
+dependencies run one way only:
+
+| Group | Builds on |
+|-------|-----------|
+| Core | nothing outside itself |
+| Object family | Core |
+| Paths, files and data | Core |
+| Developer utilities | Core |
+| Text, patterns and Markdown | Core, Paths, files and data (`markdown` writes through `file`) |
+| Terminal and logging | Core, Paths, files and data, Object family (the logger) |
+| Extractor suite | Core, Paths, files and data, Text, Terminal and logging |
+
+* The **Object family** is a closed line of its own — `base`, `constant`, `object`, `mixins` — on top of Core.
+* **Paths, files and data** form a line too: `path`, then `file`, then `serialize`.
+* The **Extractor suite** is the top of the system: it needs Markdown, files, paths, the terminal libraries and the actions.
+* **Developer utilities** stand beside the rest; no other library needs them at runtime.
+
+The exact "builds directly on" list of every library is in its group overview.
+
+### Where it came from
+
+simplibs began with a script. A project in React and Python needed its code handed to an AI in the most condensed form
+possible — only the code, no imports, one marked block per file — and two small scripts did it. Turning them into a
+library, `simplibs-extractor`, made it grow until it was unwieldy, so its parts were peeled off one by one into
+libraries of their own, down through validation and structured errors to the lowest layer, `simplibs-sentinels`, and then
+built back up: `exception`, `rules`, `validate`, `types`, `actions`. The object family grew alongside as a closed system
+for deterministic objects; when a lighter `constant` was needed on its own, it was split into four libraries. The guide came
+last, written from what the earlier libraries had taught.
+
+---
+
+## 🔍 Honest notes
+
+* **Young and being revised.** Libraries are upgraded one by one: reviewed, brought in line with the guide and released as
+  1.x. Until a library is there, it works and is published, but its API may still change. `simplibs` itself reaches
+  1.0.0 when all of them have.
+* **One author.** The ecosystem is written and maintained by one person, so the pace is one person's pace. Issues and
+  discussions are welcome.
+* **Not equally central.** The author considers Core and Paths, files and data the most valuable parts — the logic that
+  gets reused from project to project. The extractor is why everything began and its natural top, but on its own it is
+  likely less useful than the libraries it gave birth to.
+* **Some libraries started as a means to something else.** `randomize` and `signature` were first built for the object
+  family. `randomize` still feeds its test tools; `signature` turned out not to be needed there, and stays as a finished,
+  stand-alone tool. `style` and `cli` were written because they belong together with `logger`, which is in everyday use.
+* **Some libraries are early designs.** `simplibs-patterns` is a first design, and names or groupings in it may still
+  change; `simplibs-markdown` lists its known limitations in its own README.
+* **Text tools serve other projects.** `regex`, `patterns`, `text` and `markdown` are the text-handling tools that the
+  author's other projects need.
 
 ---
 
 ## ☯️ About simplibs
 
-All libraries in the **simplibs** (Simple Libraries) ecosystem share a common engineering philosophy:
+All libraries in the **simplibs** (Simple Libraries) ecosystem share a common
+engineering philosophy:
 
-* **Dyslexia-friendly:** 
-We actively minimize cognitive load. Code is atomized into small, self-contained units, 
-files are named directly after the logical task they perform, 
-and explanations describe *why* something is designed, not just *what* it is.
-* **Programmer's Zen:** 
-Nothing should be missing, and nothing should be superfluous. 
-We value clean execution paths and robust, understandable code architectures over rushed, messy feature sets.
-* **Defensive Style:** 
-We actively anticipate edge cases and failure modes so that only safe operational paths remain. 
-Our code is built to degrade gracefully rather than crash unexpectedly.
-* **Minimalism:** 
-Find the most direct path to the goal in as few operational steps as possible 
-without taking shortcuts on safety, readability, or completeness.
-* **Code as Craft:** 
-Code should be pleasant to look at, readable at a glance, and evoke structural harmony. 
+* **Dyslexia-friendly:**
+We actively minimize cognitive load. Code is atomized into small, self-contained units,
+files are named directly after the logical task they perform, and explanations describe
+*why* something is designed, not just *what* it is.
+* **Programmer's Zen:**
+Nothing should be missing, and nothing should be superfluous. We value clean execution
+paths and robust, understandable code architectures over rushed, messy feature sets.
+* **Defensive Style:**
+We actively anticipate edge cases and failure modes so that only safe operational paths
+remain. Our code is built to degrade gracefully rather than crash unexpectedly.
+* **Minimalism:**
+Find the most direct path to the goal in as few operational steps as possible without
+taking shortcuts on safety, readability, or completeness.
+* **Code as Craft:**
+Code should be pleasant to look at, readable at a glance, and evoke structural harmony.
 We treat software engineering as a precision trade.
 
 ---
 
 ### 🤝 Contributing & Community
 
-This is an **open-source project** built with love and care. 
-We strongly believe in community collaboration and welcome any feedback, bug reports, or feature ideas!
+This is an **open-source project** built with love and care. We strongly believe in
+community collaboration and welcome any feedback, bug reports, or feature ideas!
 
 * **Want to contribute?** Feel free to open an Issue or submit a Pull Request.
 * **Want to get in touch?** If you'd like to discuss the project further, collaborate,
-or just say hello, feel free to open a GitHub Issue or start a Discussion.
+  or just say hello, feel free to open a GitHub Issue or start a Discussion.
 
 ---
 
 ### 📝 License
 
-This library is released under the **MIT License**. Build great things!
-
----
-
-[▲ Back to Top](#-simplibs)
+`simplibs` and every library of the ecosystem are released under the **MIT License**. Build great things!

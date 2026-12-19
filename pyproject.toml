@@ -4,21 +4,30 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "simplibs"
-version = "0.1.1"
-description = "Namespace root for the simplibs ecosystem of small, focused Python libraries."
+version = "0.2.0"
+description = "A family of small, single-purpose Python libraries sharing one namespace. This package has no code: it is the map — install the simplibs-* libraries you need."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 keywords = [
-    "namespace",
     "simplibs",
-    "simple",
+    "namespace",
     "ecosystem",
+    "python-libraries",
+    "micro-libraries",
     "developer-tools",
+    "validation",
+    "structured-errors",
+    "pipelines",
+    "regex",
+    "markdown",
+    "logging",
+    "serialization",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -31,6 +40,8 @@ name = "Dalibor Sova (Sudip2708)"
 email = "daliborsova@seznam.cz"
 
 [project.urls]
-Homepage = "https://github.com/simple-libs"
-Repository = "https://github.com/simple-libs"
-Issues = "https://github.com/simple-libs/issues"
+Homepage = "https://github.com/simplibs"
+Repository = "https://github.com/simplibs/simplibs"
+Documentation = "https://github.com/simplibs/simplibs/tree/main/docs"
+Issues = "https://github.com/simplibs/simplibs/issues"
+Changelog = "https://github.com/simplibs/simplibs/blob/main/CHANGELOG.md"
