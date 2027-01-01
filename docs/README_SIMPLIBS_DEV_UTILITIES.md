@@ -47,10 +47,9 @@ Every error raised by either library is a structured card of
 | Library | Version covered | Status | What it is |
 |---------|-----------------|--------|------------|
 | [`simplibs-randomize`](https://pypi.org/project/simplibs-randomize/) | 1.0.0 | Production | A realistic value for any type hint, nested types included, from an extensible registry of randomizers. |
-| [`simplibs-signature`](https://pypi.org/project/simplibs-signature/) | 0.3.0 | In upgrade | Build, copy and change the signature a function reports, and keep it valid. |
+| [`simplibs-signature`](https://pypi.org/project/simplibs-signature/) | 1.1.0 | Production | Build, copy and change the signature a function reports, and keep it valid. |
 
-*Status: **Production** = version 1.x, already revised against the simplibs guide. **In upgrade** = working and
-published, still on its way to 1.0.*
+*Status: **Production** = version 1.x, revised against the simplibs guide.*
 
 [▲ Back to top](#-table-of-contents)
 
@@ -173,13 +172,18 @@ requires, a name is never there twice, and a second `*args` can never sneak in. 
 | `add_params_to_signature`, `delete_params_from_signature`, `replace_return_annotation_in_signature` | tool | Return a changed copy of a signature. |
 | `ARGS`, `KWARGS` | constant | Ready-made `*args` and `**kwargs` parameters. |
 
+Every error of the library can be caught as `SimplibsSignatureError`.
+
 **Options every builder shares:** `accept_double` and `replace_double` (what happens when a name appears twice),
 `include_variadic`, `include_binding` (drop `self` and `cls`) and `flat_to_kwargs` (everything keyword-only).
 
-Full reference: [decorators](https://github.com/simplibs/simplibs-signature/blob/main/docs/README_SIGNATURE_DECORATORS.md),
-[orchestrators](https://github.com/simplibs/simplibs-signature/blob/main/docs/README_SIGNATURE_ORCHESTRATORS.md),
-[collector](https://github.com/simplibs/simplibs-signature/blob/main/docs/README_SIGNATURE_PARAMETER_COLLECTOR.md),
-[tools](https://github.com/simplibs/simplibs-signature/blob/main/docs/README_SIGNATURE_TOOLS.md).
+Full reference: [decorators](https://github.com/simplibs/simplibs-signature/blob/main/docs/README_DECORATORS.md),
+[orchestrators](https://github.com/simplibs/simplibs-signature/blob/main/docs/README_ORCHESTRATORS.md),
+[collector](https://github.com/simplibs/simplibs-signature/blob/main/docs/README_PARAMETERCOLLECTOR.md),
+[parameters](https://github.com/simplibs/simplibs-signature/blob/main/docs/README_PARAMETERS.md),
+[operations](https://github.com/simplibs/simplibs-signature/blob/main/docs/README_OPERATIONS.md),
+[modifiers](https://github.com/simplibs/simplibs-signature/blob/main/docs/README_MODIFIERS.md),
+[constants](https://github.com/simplibs/simplibs-signature/blob/main/docs/README_CONSTANTS.md).
 
 [▲ Back to top](#-table-of-contents)
 

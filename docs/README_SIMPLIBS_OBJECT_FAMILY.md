@@ -50,12 +50,11 @@ structured card of [`simplibs-exception`](https://pypi.org/project/simplibs-exce
 | Library | Version covered | Status | What it is |
 |---------|-----------------|--------|------------|
 | [`simplibs-base`](https://pypi.org/project/simplibs-base/) | 1.0.0 | Production | The engine of declarative classes: write-once metadata, mixins with checked definitions, instance building. |
-| [`simplibs-constant`](https://pypi.org/project/simplibs-constant/) | 0.1.0 | In upgrade | One value of one type, with a default and a rule, checked before it can be used wrong. |
-| [`simplibs-object`](https://pypi.org/project/simplibs-object/) | 0.2.0 | In upgrade | Composite constants: a value calculated from inner constants, split back into them, never out of step. |
+| [`simplibs-constant`](https://pypi.org/project/simplibs-constant/) | 1.0.0 | Production | One value of one type, with a default and a rule, checked before it can be used wrong. |
+| [`simplibs-object`](https://pypi.org/project/simplibs-object/) | 1.0.0 | Production | Composite constants: a value calculated from inner constants, split back into them, never out of step. |
 | [`simplibs-mixins`](https://pypi.org/project/simplibs-mixins/) | 1.0.0 | Production | Behaviours composed onto constants and objects: compare, calculate, copy, serialize, undo. |
 
-*Status: **Production** = version 1.x, already revised against the simplibs guide. **In upgrade** = working and
-published, still on its way to 1.0.*
+*Status: **Production** = version 1.x, revised against the simplibs guide.*
 
 [▲ Back to top](#-table-of-contents)
 
@@ -150,7 +149,8 @@ Full reference: [SimpleBase](https://github.com/simplibs/simplibs-base/blob/main
 
 The atomic layer: small classes that each describe one kind of value. You declare the type, the default and, if you
 need one, a rule; the class checks all three when it is written and validates every value afterwards. Calling the class
-gives an instance holding one value, mutable or frozen, with any mixins you add.
+gives an instance holding one value, mutable or frozen, with any mixins you add. A write checks everything first and
+stores afterwards, so a refused write changes nothing.
 
 `pip install simplibs-constant` · [PyPI](https://pypi.org/project/simplibs-constant/) · [GitHub](https://github.com/simplibs/simplibs-constant) · builds on `base`, `exception`, `sentinels`
 
@@ -173,7 +173,7 @@ gives an instance holding one value, mutable or frozen, with any mixins you add.
 
 | Name | Description |
 |------|-------------|
-| `shared_api/` | Seventeen parts a layer above may import in one place (`process_type`, `process_classmethod`, `create_value_property`, …). |
+| `shared_api/` | Twenty-two parts a layer above may import in one place (`process_type`, `create_value_property`, `write_value`, `plan_state`, …). |
 | `protocols/` | Shapes for annotations: `SimpleConstantProtocol`, `AtomInstanceProtocol`, the `*Like` and `*Type` aliases, … |
 | `assert_simple_constant` | One call runs the standard suite for your constant class; seven single asserts and a `TestMixin` sit behind it. |
 
@@ -191,7 +191,8 @@ Full reference: [SimpleConstant](https://github.com/simplibs/simplibs-constant/b
 
 The composite layer. A composite is a constant whose value is not stored but **calculated** from inner constants (or other
 composites), and which can take a new value and **hand it down** to its inners. The tree stays consistent in both
-directions, and immutability reaches every node.
+directions, and immutability reaches every node. A write is planned and checked as one whole step, so a tree is never
+left half written.
 
 `pip install simplibs-object` · [PyPI](https://pypi.org/project/simplibs-object/) · [GitHub](https://github.com/simplibs/simplibs-object) · builds on `constant`, `base`, `exception`, `sentinels` · extras: `[yaml]`, `[testing]`
 
@@ -205,7 +206,8 @@ directions, and immutability reaches every node.
 | `assert_simple_object` | testing | One call runs the whole set of checks a composite should pass; each step is a pytest subtest (pytest 9+). |
 
 An instance gives you `area.value` and `area.width`; `Area(mutable=False)` refuses every assignment in its tree, and
-`Area(as_atom=True)` shows the composite from outside as a value without inners.
+`Area(as_atom=True)` shows the composite from outside as a value without inners. `set_inners(width=4, height=5)` writes
+several inners at once, and `copy.copy` and `copy.deepcopy` give an independent tree.
 
 Full reference: [SimpleObject](https://github.com/simplibs/simplibs-object/blob/main/docs/README_OBJECT_SIMPLEOBJECT.md),
 [creators](https://github.com/simplibs/simplibs-object/blob/main/docs/README_OBJECT_AUTOMATE_CREATORS.md),

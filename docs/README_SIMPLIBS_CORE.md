@@ -16,8 +16,10 @@ register(25, "user@example.com")   # validated automatically
 register(-5, "not-an-email")       # raises ValidationError
 ```
 
-Every error raised anywhere in this group is a structured card of
+Every error the libraries of this group report is a structured card of
 [`simplibs-exception`](https://pypi.org/project/simplibs-exception/): what went wrong, what it got and how to fix it.
+`rules`, `validate` and `actions` also mark their errors with a class of their own (`SimplibsRulesError`,
+`SimplibsValidateError`, `SimplibsActionsError`), so one `except` catches everything a library raises in its own name.
 
 ---
 
@@ -43,14 +45,13 @@ Every error raised anywhere in this group is a structured card of
 | Library | Version covered | Status | What it is |
 |---------|-----------------|--------|------------|
 | [`simplibs-sentinels`](https://pypi.org/project/simplibs-sentinels/) | 1.0.0 | Production | Four shared sentinel values that keep "not given" apart from `None`. |
-| [`simplibs-exception`](https://pypi.org/project/simplibs-exception/) | 1.3.0 | Production | An exception that reports what went wrong, what it got and how to fix it. |
-| [`simplibs-rules`](https://pypi.org/project/simplibs-rules/) | 0.5.1 | In upgrade | Composable validation rules — pure predicates, no transformation. |
-| [`simplibs-validate`](https://pypi.org/project/simplibs-validate/) | 0.4.2 | In upgrade | Entry points, ready-made validators and self-validating decorators. |
-| [`simplibs-types`](https://pypi.org/project/simplibs-types/) | 0.2.0 | In upgrade | Named, reusable validated types, built on the rules. |
-| [`simplibs-actions`](https://pypi.org/project/simplibs-actions/) | 0.2.3 | In upgrade | Ordinary functions turned into composable pipeline steps. |
+| [`simplibs-exception`](https://pypi.org/project/simplibs-exception/) | 1.5.1 | Production | An exception that reports what went wrong, what it got and how to fix it. |
+| [`simplibs-rules`](https://pypi.org/project/simplibs-rules/) | 1.2.0 | Production | Composable validation rules — pure predicates, no transformation. |
+| [`simplibs-validate`](https://pypi.org/project/simplibs-validate/) | 1.3.1 | Production | Entry points, ready-made validators and self-validating decorators. |
+| [`simplibs-types`](https://pypi.org/project/simplibs-types/) | 1.1.0 | Production | Named, reusable validated types, built on the rules. |
+| [`simplibs-actions`](https://pypi.org/project/simplibs-actions/) | 1.2.0 | Production | Ordinary functions turned into composable pipeline steps. |
 
-*Status: **Production** = version 1.x, already revised against the simplibs guide. **In upgrade** = working and
-published, still on its way to 1.0.*
+*Status: **Production** = version 1.x, revised against the simplibs guide.*
 
 [▲ Back to top](#-table-of-contents)
 
@@ -72,9 +73,9 @@ sentinels  ◄──  exception  ◄──  rules  ◄──  validate
 |---------|--------------------|
 | `simplibs-sentinels` | nothing — no dependencies at all |
 | `simplibs-exception` | `sentinels` |
-| `simplibs-rules` | `exception`, `sentinels` |
+| `simplibs-rules` | `exception` |
 | `simplibs-validate` | `rules`, `exception`, `sentinels` |
-| `simplibs-types` | `rules` |
+| `simplibs-types` | `rules`, `exception` |
 | `simplibs-actions` | `rules`, `validate`, `types`, `exception`, `sentinels` |
 
 [▲ Back to top](#-table-of-contents)
@@ -159,6 +160,7 @@ can be raised as any standard exception (so `except ValueError` keeps working), 
 | `ConversionError` | A value could not be converted from one type or format to another. |
 | `DependencyError` | A required dependency is missing, incompatible or failed to load. |
 | `build_validation_error` | Builds a `ValidationError` naming the rule a value broke. |
+| `with_exception()` | A copy of an existing error that can also be caught as the given classes, typically the marker of a library. |
 
 **Output modes, tools and testing**
 
@@ -171,6 +173,7 @@ can be raised as any standard exception (so `except ValueError` keeps working), 
 | `bool_or_exception` | function | Returns `False` or raises the configured exception, by one flag. |
 | `SimpleExceptionDataProtocol`, `SimpleExceptionProtocol`, `ModeBaseProtocol` | protocol | The shapes of the state, a whole exception and an output mode. |
 | `assert_exception_class`, `assert_exception_function`, `exceptions_bulk_test` | testing (pytest 9+) | Audit an exception class or function, or a whole list of cases as one matrix; 11 smaller helpers sit behind them. |
+| `assert_exception_origin` | testing | A static check of a whole library: every error card carries the library's marker and a well-formed `error_name`. |
 
 Full reference: [exception](https://github.com/simplibs/simplibs-exception/blob/main/docs/README_EXCEPTION.md),
 [settings](https://github.com/simplibs/simplibs-exception/blob/main/docs/README_SETTINGS.md),
@@ -189,7 +192,7 @@ Composable validation rules built on one `Rule` abstraction: pure predicates tha
 me?" and never transform it. Rules combine with `&`, `|` and `~`, fail with a structured diagnostic, and understand
 Python's typing annotations. Every rule exists as a class (`IsInteger`) and as a snake_case shortcut (`is_integer`).
 
-`pip install simplibs-rules` · [PyPI](https://pypi.org/project/simplibs-rules/) · [GitHub](https://github.com/simplibs/simplibs-rules) · builds on `exception`, `sentinels`
+`pip install simplibs-rules` · [PyPI](https://pypi.org/project/simplibs-rules/) · [GitHub](https://github.com/simplibs/simplibs-rules) · builds on `exception`
 
 **Containers — composing other rules**
 
@@ -224,6 +227,7 @@ Python's typing annotations. Every rule exists as a class (`IsInteger`) and as a
 | `IsTyping` | rule | Recursively turns an annotation (`list[int]`, `dict[str, int] \| None`, `Literal[...]`, …) into a rule tree. |
 | `build_typing_rule` | function | The functional entry point of the same annotation decomposition. |
 | `IsAny` | rule | Always passes; stands for `typing.Any`. |
+| `SimplibsRulesError` | marker | Carried by every error card of the library. |
 | `assert_rule_contract` | testing | Audits any `Rule`: results, return modes, exception consistency, description text, `__slots__`. |
 
 Full reference: [containers](https://github.com/simplibs/simplibs-rules/blob/main/docs/rules/README_RULE_CONTAINERS.md),
@@ -254,9 +258,9 @@ dataclass from its own type hints.
 | `validate_int` | An integer: comparisons, range, divisibility, remainder. |
 | `validate_float` | A float: comparisons, range, approximate equality, finiteness. |
 | `validate_number` | Any number (`int`, `float`, `Decimal`, `complex`): comparisons, range, membership. |
-| `validate_string` | A string: length, prefix, suffix, substring, regex, blankness, membership. |
+| `validate_str` | A string: length, prefix, suffix, substring, regex, blankness, membership. |
 | `validate_container` | Any non-string container: length, uniqueness, membership, subset or superset, per-item rule. |
-| `validate_mapping` | A `dict`: length, single or multiple key membership. |
+| `validate_mapping` | A mapping: length, single or multiple key membership. |
 | `validate_type` | A class: subclass, identity, membership. |
 
 Each `validate_*` is a thin wrapper over its matching `*_rule(...)` factory; build the rule once and reuse it when you
@@ -271,13 +275,15 @@ validate in a loop.
 | `log_this` | decorator | Entry, exit, timing and exception logging for any function, independent of validation. |
 | `validated_type` | tool | Names a reusable `Annotated[type, rule(s)]` combination once. |
 | `override_rules` | tool | Builds the `overrides=` mapping the decorators expect from keyword arguments. |
+| `unwrap_call_decorators`, `get_call_decorator_settings` | tool | Remove the `validate_call` and `log_this` layers of a callable, or read their options first (`CallDecoratorSettings`). |
 | `assert_validate_wrapper`, `assert_type_contract`, `assert_type_validate_call_integration` | testing | Audit a `validate_*` wrapper, a validated type, and a type's behaviour under `@validate_call`. |
 
-**Errors:** everything it raises is a `ValidateError` card — `ValidationError` for an invalid runtime value, `ParamError`
-for a mistake in setting up a rule or decorator.
+**Errors:** `ValidationError` for an invalid runtime value, `ParamError` for a mistake in setting up a rule or decorator,
+both marked with `SimplibsValidateError`. With `exception=`, the decorators also mark every failed validation with a
+class of yours.
 
-Full reference: [int validator](https://github.com/simplibs/simplibs-validate/blob/main/docs/validators/README_VALIDATE_INT.md),
-[string validator](https://github.com/simplibs/simplibs-validate/blob/main/docs/validators/README_VALIDATE_STRING.md),
+Full reference: [validators](https://github.com/simplibs/simplibs-validate/blob/main/docs/validators/README_VALIDATORS.md),
+[exceptions](https://github.com/simplibs/simplibs-validate/blob/main/docs/README_EXCEPTIONS.md),
 [decorators](https://github.com/simplibs/simplibs-validate/blob/main/docs/decorators/README_DECORATORS.md),
 [tools](https://github.com/simplibs/simplibs-validate/blob/main/docs/tools/README_TOOLS.md).
 
@@ -287,28 +293,29 @@ Full reference: [int validator](https://github.com/simplibs/simplibs-validate/bl
 
 ## 🧩 `simplibs-types`
 
-A pure type-definition library: a catalog of 111 ready-made `Annotated` types for constraints that come up again and
+A pure type-definition library: a catalog of 136 ready-made `Annotated` types for constraints that come up again and
 again, so `Annotated[int, greater_than(0)]` is written once as `int_positive`. Every type carries its own docstring,
 readable on hover. Parameterless presets are ready-made constants; parameterized ones (`int_gt`, `str_length_range`) are
 factories that build a fresh type per call.
 
-`pip install simplibs-types` · [PyPI](https://pypi.org/project/simplibs-types/) · [GitHub](https://github.com/simplibs/simplibs-types) · builds on `rules`
+`pip install simplibs-types` · [PyPI](https://pypi.org/project/simplibs-types/) · [GitHub](https://github.com/simplibs/simplibs-types) · builds on `rules`, `exception`
 
 | Family | Presets | What it covers | Examples |
 |--------|---------|----------------|----------|
-| Numeric | 51 | Sign, zero, parity, ranges, ready-made integers and floats such as ports, percentages and coordinates, NaN and infinity | `int_positive`, `int_port`, `int_uint8`, `float_probability`, `float_latitude`, `number_finite` |
-| String | 31 | Emptiness and blankness, character classes, casing, shapes such as email, URL and UUID, length, patterns | `str_not_blank`, `str_slug`, `str_email`, `str_url`, `str_uuid`, `str_one_of` |
-| Collections | 21 | Non-emptiness, length, uniqueness and per-item rules for `dict`, `list`, `set`, `tuple` | `list_not_empty`, `list_unique`, `list_of`, `tuple_length`, `dict_min_length` |
+| Numeric | 62 | Sign, zero, parity, ranges, fixed values, integers of 8 to 64 bits, ports, percentages, coordinates, NaN and infinity; `True` and `False` are not numbers | `int_positive`, `int_port`, `int_uint8`, `float_probability`, `float_latitude`, `int_float_finite` |
+| String | 39 | Emptiness and blankness, character classes, naming styles, shapes such as email, URL, UUID, semantic version and ISO date, length, patterns | `str_not_blank`, `str_slug`, `str_email`, `str_semver`, `str_iso_date`, `str_one_of` |
+| Collections | 27 | Non-emptiness, length and length ranges, uniqueness and rules for items, keys and values of `dict`, `list`, `set`, `tuple` | `list_not_empty`, `list_unique`, `list_of`, `list_length_range`, `dict_values_of` |
 | Bytes | 6 | Emptiness and length of `bytes` | `bytes_not_empty`, `bytes_length_range` |
 | Boolean | 2 | A boolean that must be `True` or `False` | `bool_true`, `bool_false` |
 
 The table lists representative names; the full catalog with every parameter is in the references.
-Full reference: [int](https://github.com/simplibs/simplibs-types/blob/main/docs/README_TYPES_INT.md),
-[float](https://github.com/simplibs/simplibs-types/blob/main/docs/README_TYPES_FLOAT.md),
-[string](https://github.com/simplibs/simplibs-types/blob/main/docs/README_TYPES_STRING.md),
-[collections](https://github.com/simplibs/simplibs-types/blob/main/docs/README_TYPES_COLLECTIONS.md),
-[bytes](https://github.com/simplibs/simplibs-types/blob/main/docs/README_TYPES_BYTES.md),
-[bool](https://github.com/simplibs/simplibs-types/blob/main/docs/README_TYPES_BOOL.md).
+Full reference: [int](https://github.com/simplibs/simplibs-types/blob/main/docs/README_INT.md),
+[float](https://github.com/simplibs/simplibs-types/blob/main/docs/README_FLOAT.md),
+[int or float](https://github.com/simplibs/simplibs-types/blob/main/docs/README_INT_FLOAT.md),
+[string](https://github.com/simplibs/simplibs-types/blob/main/docs/README_STR.md),
+[collections](https://github.com/simplibs/simplibs-types/blob/main/docs/README_COLLECTION.md),
+[bytes](https://github.com/simplibs/simplibs-types/blob/main/docs/README_BYTES.md),
+[bool](https://github.com/simplibs/simplibs-types/blob/main/docs/README_BOOL.md).
 
 [▲ Back to top](#-table-of-contents)
 
@@ -318,7 +325,8 @@ Full reference: [int](https://github.com/simplibs/simplibs-types/blob/main/docs/
 
 Turns ordinary functions — sync or async — into `Action` objects, single-purpose pipeline steps that chain with plain
 Python operators: no pipeline framework, no DSL. Type-checked construction and calls, native `acall` for async, and
-structured diagnostics on failure.
+structured diagnostics on failure. An action prints as its composition (`sequence(strip, shout)`), and with
+`exception=` a library can mark the validation errors of its own actions.
 
 `pip install simplibs-actions` · [PyPI](https://pypi.org/project/simplibs-actions/) · [GitHub](https://github.com/simplibs/simplibs-actions) · builds on `rules`, `validate`, `types`, `exception`, `sentinels`
 

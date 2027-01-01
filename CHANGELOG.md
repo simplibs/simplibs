@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.0] - 2027-01-01
+
+The first stable release of the map: every library of the ecosystem is now released as 1.x.
+
+### Added
+- A "Start here" section in `README.md` with the two most practical entry points: validation and files.
+- `docs/DEPENDENCIES.md`: the dependency map of all 27 libraries, layer by layer.
+- `docs/THE_ROAD_TO_SIMPLIBS.md`: the story behind the ecosystem and its author.
+- `docs/TIMELINE.md`: every release of the first year.
+
+### Changed
+- `README.md` and the seven overview READMEs in `docs/` brought up to date with the current releases: versions, the
+  status of all 27 libraries (*Production*), direct dependencies and the tables of tools.
+- `simplibs-guide` is listed as 1.0.0.
+- The notes about libraries still being upgraded and about early designs rewritten to match the current state.
+- Development status raised to `Production/Stable`; added the `Programming Language :: Python :: 3.14` classifier.
+
+### Fixed
+- Links to helper READMEs of `validate`, `types`, `signature`, `markdown` and `extractor-javascript`.
+- Names that no longer match the libraries, among them `validate_str`, `rename_file` and `Flag.LOCALE`.
+
+---
+
 ## [0.2.0] - 2026-12-19
 
 ### Added

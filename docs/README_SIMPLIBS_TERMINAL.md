@@ -18,7 +18,8 @@ if prompt_confirm("Start?", default=False):                   # a hurried Enter 
 ```
 
 Every wrong call is reported as a structured card of
-[`simplibs-exception`](https://pypi.org/project/simplibs-exception/): what went wrong and how to fix it.
+[`simplibs-exception`](https://pypi.org/project/simplibs-exception/): what went wrong and how to fix it. `cli` and `logger`
+mark theirs with `SimplibsCliError` and `SimplibsLoggerError`.
 
 ---
 
@@ -39,12 +40,11 @@ Every wrong call is reported as a structured card of
 
 | Library | Version covered | Status | What it is |
 |---------|-----------------|--------|------------|
-| [`simplibs-style`](https://pypi.org/project/simplibs-style/) | 0.1.0 | In upgrade | Terminal styles as plain Python objects, defined once and applied safely. |
-| [`simplibs-cli`](https://pypi.org/project/simplibs-cli/) | 0.1.0 | In upgrade | Prompts that ask again until the answer is acceptable, and the small parts of a command-line program. |
-| [`simplibs-logger`](https://pypi.org/project/simplibs-logger/) | 0.1.0 | In upgrade | A ready-to-use logger built on the standard `logging` module. |
+| [`simplibs-style`](https://pypi.org/project/simplibs-style/) | 1.0.0 | Production | Terminal styles as plain Python objects, defined once and applied safely. |
+| [`simplibs-cli`](https://pypi.org/project/simplibs-cli/) | 1.0.0 | Production | Prompts that ask again until the answer is acceptable, and the small parts of a command-line program. |
+| [`simplibs-logger`](https://pypi.org/project/simplibs-logger/) | 1.0.0 | Production | A ready-to-use logger built on the standard `logging` module. |
 
-*Status: **Production** = version 1.x, already revised against the simplibs guide. **In upgrade** = working and
-published, still on its way to 1.0.*
+*Status: **Production** = version 1.x, revised against the simplibs guide.*
 
 [▲ Back to top](#-table-of-contents)
 
@@ -62,7 +62,7 @@ style  ◄──  cli
 |---------|--------------------|
 | `simplibs-style` | `exception` |
 | `simplibs-cli` | `style`, `path`, `validate`, `rules`, `exception` |
-| `simplibs-logger` | `style`, `file`, `path`, `object`, `validate`, `exception` |
+| `simplibs-logger` | `style`, `file`, `path`, `constant`, `validate`, `exception` |
 
 `style` colors the output of both `cli` and `logger`, and its switch decides for both: `NO_COLOR`, `FORCE_COLOR` and a
 dumb `TERM` are respected. `cli` and `logger` meet at verbosity: `resolve_verbosity(quiet=…, verbose=…)` returns a level
@@ -100,15 +100,15 @@ Colors beyond the sixteen basic ones come from three builders, and sixty-two rea
 |-------|-------|-------------|
 | Class | `StyleDefiner` | An immutable holder of ANSI codes: applied by calling it (`use_style=None/True/False`), combined with `+`. |
 | Settings | `get_styles_enabled`, `set_styles_enabled`, `reset_styles_enabled` | Read, move and reset the process-wide switch. |
-| Settings | `styles_disabled`, `styles_enabled` | A `with` block or decorator that forces plain or styled text, per thread or async task. |
+| Settings | `styles_disabled`, `styles_enabled` | A `with` block or decorator (also of `async def`) that forces plain or styled text, per thread or async task. |
 | Colors | `color_256`, `color_rgb`, `color_hex` | Any color beyond the presets, as text or background; hex accepts `"#ff8800"` and `"f80"`. |
 | Presets: attributes | `BOLD`, `DIM`, `ITALIC`, `UNDERLINE`, `BLINK`, `REVERSE`, `HIDDEN`, `STRIKETHROUGH` | The eight text attributes. |
 | Presets: colors | `BLACK` … `WHITE`, `BRIGHT_BLACK` … `BRIGHT_WHITE`, each also as `…_BOLD`; `BG_…` and `BG_BRIGHT_…` | Standard, bright and background colors — 48 presets. |
 | Presets: levels | `DEBUG`, `INFO`, `SUCCESS`, `WARNING`, `ERROR`, `CRITICAL` | Named for what a message *means*, so what an error looks like can change in one place. |
 | Constants | `ANSI`, `ESCAPE_PREFIX`, `ESCAPE_SUFFIX`, `RESET_SEQUENCE` | The fixed numbers of ANSI, for reference; most programs never need them. |
 
-The library writes escape sequences; it does not configure the terminal. A console that does not understand ANSI cannot
-show the styles.
+The library writes escape sequences. On Windows it switches the console to read them, and where that is not possible,
+styles stay off.
 
 Full reference: [StyleDefiner](https://github.com/simplibs/simplibs-style/blob/main/docs/README_STYLE_CLASS.md),
 [settings](https://github.com/simplibs/simplibs-style/blob/main/docs/README_STYLE_SETTINGS.md),
@@ -156,7 +156,7 @@ A ready-to-use logger built **on** the standard `logging` module, not instead of
 console, an optional rotating file, optional JSON output and a short way to write. A wrong level, format or stream fails
 when you give it, not when the first record is written, and a record always points at the line of *your* code.
 
-`pip install simplibs-logger` · [PyPI](https://pypi.org/project/simplibs-logger/) · [GitHub](https://github.com/simplibs/simplibs-logger) · builds on `style`, `file`, `path`, `object`, `validate`, `exception`
+`pip install simplibs-logger` · [PyPI](https://pypi.org/project/simplibs-logger/) · [GitHub](https://github.com/simplibs/simplibs-logger) · builds on `style`, `file`, `path`, `constant`, `validate`, `exception`
 
 | Group | Names | Description |
 |-------|-------|-------------|

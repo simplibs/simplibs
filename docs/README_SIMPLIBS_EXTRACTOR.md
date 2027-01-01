@@ -16,7 +16,7 @@ Extraction: generic/all
   target : /home/me/my_project/extraction.md (written)
   files  : 4 ok, 1 skipped, 0 errors
   size   : 133 B in -> 502 B out (~115 tokens)
-  skipped: logo.png (not a text file)
+  skipped: logo.png (binary or not UTF-8 text)
 ```
 
 With an add-on installed (`pip install simplibs-extractor-python`), a language-aware profile is one word away:
@@ -30,7 +30,9 @@ print(result.success, result.target)                 # -> True /home/me/my_proje
 ```
 
 The extractor writes a **report, not a stream of prints**: every run returns an `ExtractionResult` that the command, a
-script or your own code turns into text, an exit code or a log.
+script or your own code turns into text, an exit code or a log. Files that look like secrets are skipped unless you ask
+for them, and by default only an earlier output of the extractor is overwritten. Every error of the suite raised in its
+own name carries the mark `SimplibsExtractorError`.
 
 ---
 
@@ -53,14 +55,13 @@ script or your own code turns into text, an exit code or a log.
 
 | Library | Version covered | Status | What it is |
 |---------|-----------------|--------|------------|
-| [`simplibs-extractor`](https://pypi.org/project/simplibs-extractor/) | 0.2.0 | In upgrade | The core: selection, reading, cleaning, rendering, writing and the report; the command line and local script. On its own it takes every text file and changes nothing. |
-| [`simplibs-extractor-python`](https://pypi.org/project/simplibs-extractor-python/) | 0.1.0 | In upgrade | Python add-on: comments, docstrings, imports, decorators and outlines, read with `ast` and `tokenize`. |
-| [`simplibs-extractor-javascript`](https://pypi.org/project/simplibs-extractor-javascript/) | 0.1.0 | In upgrade | JavaScript and TypeScript add-on (React, JSX and TSX included): comments, imports, requires and exports. |
-| [`simplibs-extractor-css`](https://pypi.org/project/simplibs-extractor-css/) | 0.1.0 | In upgrade | CSS, SCSS and Less add-on: comments, imports and an outline of selectors and at-rules. |
-| [`simplibs-extractor-html`](https://pypi.org/project/simplibs-extractor-html/) | 0.1.0 | In upgrade | HTML, Django and Jinja add-on: comments, whitespace, outlines, and the code inside `<script>` and `<style>`. |
+| [`simplibs-extractor`](https://pypi.org/project/simplibs-extractor/) | 1.0.0 | Production | The core: selection, reading, cleaning, rendering, writing and the report; the command line and local script. On its own it takes every text file and changes nothing. |
+| [`simplibs-extractor-python`](https://pypi.org/project/simplibs-extractor-python/) | 1.0.0 | Production | Python add-on: comments, docstrings, imports, decorators and outlines, read with `ast` and `tokenize`. |
+| [`simplibs-extractor-javascript`](https://pypi.org/project/simplibs-extractor-javascript/) | 1.0.0 | Production | JavaScript and TypeScript add-on (React, JSX and TSX included): comments, imports, requires and exports. |
+| [`simplibs-extractor-css`](https://pypi.org/project/simplibs-extractor-css/) | 1.0.0 | Production | CSS, SCSS and Less add-on: comments, imports and an outline of selectors and at-rules. |
+| [`simplibs-extractor-html`](https://pypi.org/project/simplibs-extractor-html/) | 1.0.0 | Production | HTML, Django and Jinja add-on: comments, whitespace, outlines, and the code inside `<script>` and `<style>`. |
 
-*Status: **Production** = version 1.x, already revised against the simplibs guide. **In upgrade** = working and
-published, still on its way to 1.0.*
+*Status: **Production** = version 1.x, revised against the simplibs guide.*
 
 [▲ Back to top](#-table-of-contents)
 
@@ -133,8 +134,8 @@ with one, the command asks for the system, the profiles and the source.
 | Types and constants | `FileStatus`, `OutputFormat`, `OverwritePolicy`, `StepsSpec`, `DEFAULT_PROFILE_KEY`, `GENERATED_MARKER` | The built-in profile is `generic/all`; every output starts with the marker `simplibs-extractor:generated`. |
 
 **The command line:** `simplibs-extractor SYSTEM PROFILES [SOURCE]`, with `-o` (output folder), `--format`, `--overwrite`
-(`overwrite`, `unique`, `backup`, `error`), `--no-tree`, `--dry-run`, `-q` / `-v` / `-vv`, `--list-systems`,
-`--list-profiles SYSTEM` and `init`. Exit code `0` is success, `1` means an extraction failed or nothing was selected, and
+(`overwrite`, `unique`, `backup`, `error`, `force`), `--no-tree`, `--dry-run`, `--include-secrets`, `-q` / `-v` / `-vv`,
+`--no-color`, `--version`, `--list-systems`, `--list-profiles SYSTEM` and `init`. Exit code `0` is success, `1` means an extraction failed or nothing was selected, and
 `2` means the command was refused before anything ran.
 
 Full reference: [running](https://github.com/simplibs/simplibs-extractor/blob/main/docs/logic/README_EXTRACTOR_RUN.md),
@@ -161,7 +162,8 @@ regex, so a `#` inside a string is left alone.
 |-------|-------|-------------|
 | Steps | `python_comment_spans`, `remove_python_comments`, `remove_python_docstrings` | Positions of the comments; remove comments; remove docstrings (an emptied body gets `pass`). |
 | Steps | `remove_python_imports`, `remove_python_decorators`, `python_outline` | Remove imports at any depth; remove decorators; classes and functions as signatures without bodies, valid Python again. |
-| Actions | `RemovePythonComments`, `RemovePythonDocstrings`, `RemovePythonImports`, `RemovePythonDecorators`, `PythonOutline` | The same steps as pipeline actions. |
+| Steps | `tidy_python_whitespace` | Clean up whitespace and leave strings exactly as they are. |
+| Actions | `RemovePythonComments`, `RemovePythonDocstrings`, `RemovePythonImports`, `RemovePythonDecorators`, `PythonOutline`, `TidyPythonWhitespace` | The same steps as pipeline actions. |
 | Presets | `PYTHON_CLEAN`, `PYTHON_NO_IMPORTS` | Ready-made chains: comments and docstrings out, imports stay; the logic only. |
 | Profiles | `python/code-clean`, `python/code-no-imports`, `python/data-all`, `python/outline`, `python/src-clean` | The five profiles, with `PYTHON_PROFILES` as the tuple of all of them. |
 
@@ -187,10 +189,10 @@ expressions and comments reads the source, so a `//` inside `"http://x"` is not 
 | Steps | `remove_js_imports`, `remove_js_requires`, `strip_js_exports` | Remove ES `import` (a dynamic `import()` stays), CommonJS `require` declarations, and what only exports while keeping the declarations. |
 | Actions | `StripJsComments`, `RemoveJsImports`, `RemoveJsRequires`, `StripJsExports` | The same steps as pipeline actions. |
 | Presets | `JS_CLEAN`, `JS_NO_IMPORTS` | Comments out, imports and exports stay; the logic only. |
-| File rules | `JS_FILES`, `JS_BASE` | `.js .jsx .ts .tsx .mjs .cjs`; the default choice without dot files. |
+| File rules | `JS_FILES`, `JS_BASE` | `.js .jsx .ts .tsx .mjs .cjs .mts .cts`; the default choice without dot files. `dist/` is left out by every profile. |
 | Profiles | `javascript/code-clean`, `javascript/code-no-imports`, `javascript/data-all`, `javascript/src-clean` | The four profiles, with `JS_PROFILES`. |
 
-Full reference: [steps](https://github.com/simplibs/simplibs-extractor-javascript/blob/main/docs/README_EXTRACTOR_JAVASCRIPT_LOGIC.md),
+Full reference: [steps](https://github.com/simplibs/simplibs-extractor-javascript/blob/main/docs/logic/README_EXTRACTOR_JAVASCRIPT_LOGIC.md),
 [actions](https://github.com/simplibs/simplibs-extractor-javascript/blob/main/docs/README_EXTRACTOR_JAVASCRIPT_ACTIONS.md),
 [presets](https://github.com/simplibs/simplibs-extractor-javascript/blob/main/docs/README_EXTRACTOR_JAVASCRIPT_PRESETS.md),
 [profiles](https://github.com/simplibs/simplibs-extractor-javascript/blob/main/docs/README_EXTRACTOR_JAVASCRIPT_PROFILES.md).
@@ -236,7 +238,7 @@ text, so a `>` inside `{% if a > b %}` does not end a tag. Whitespace tidying sp
 
 | Group | Names | Description |
 |-------|-------|-------------|
-| Page steps | `html_comment_spans`, `strip_html_comments`, `cleanup_html_whitespace`, `compact_html` | Find and remove HTML comments (conditional ones kept by default); tidy or drop blank lines. |
+| Page steps | `html_comment_spans`, `strip_html_comments`, `cleanup_html_whitespace`, `compact_html` | Find and remove HTML comments (conditional ones, server side includes and comments holding a `{% %}` tag kept by default); tidy or drop blank lines. |
 | Page steps | `apply_to_html_blocks`, `html_outline` | Run the steps you give on the code inside `script` and `style`; landmarks, headings and every element with an `id`. |
 | Template steps | `template_comment_spans`, `strip_template_comments`, `remove_template_imports`, `template_outline` | For Django and Jinja, with the `engine` required: `{# #}` and `{% comment %}`, `{% load %}` / `{% import %}`, the skeleton of `extends`, `include` and blocks. |
 | Types | `TemplateEngine` | `"django"` or `"jinja"`; Nunjucks counts as Jinja. |

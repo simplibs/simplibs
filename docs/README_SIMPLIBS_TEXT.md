@@ -13,7 +13,9 @@ add_line_numbers("a\nb\nc\n", start=10)         # -> '10: a\n11: b\n12: c\n'
 ```
 
 Every library here reports a wrong call as a structured card of
-[`simplibs-exception`](https://pypi.org/project/simplibs-exception/): what went wrong and how to fix it.
+[`simplibs-exception`](https://pypi.org/project/simplibs-exception/): what went wrong and how to fix it. Each library
+marks its errors with a class of its own (`SimplibsRegexError`, `SimplibsPatternsError`, `SimplibsTextError`,
+`SimplibsMarkdownError`).
 
 ---
 
@@ -35,13 +37,12 @@ Every library here reports a wrong call as a structured card of
 
 | Library | Version covered | Status | What it is |
 |---------|-----------------|--------|------------|
-| [`simplibs-regex`](https://pypi.org/project/simplibs-regex/) | 0.4.1 | In upgrade | Compose regular expressions as Python objects that compile to an ordinary `re.Pattern`. |
-| [`simplibs-patterns`](https://pypi.org/project/simplibs-patterns/) | 0.1.0 | In upgrade | A ready-made vocabulary of regular expressions — dates, numbers, URLs, identifiers, formats. |
-| [`simplibs-text`](https://pypi.org/project/simplibs-text/) | 0.2.0 | In upgrade | Small safe steps that turn one text into another, as plain functions and as pipeline actions. |
-| [`simplibs-markdown`](https://pypi.org/project/simplibs-markdown/) | 0.1.0 | In upgrade | Markdown built from named, validated nodes that write escaped, well-formed text. |
+| [`simplibs-regex`](https://pypi.org/project/simplibs-regex/) | 1.0.1 | Production | Compose regular expressions as Python objects that compile to an ordinary `re.Pattern`. |
+| [`simplibs-patterns`](https://pypi.org/project/simplibs-patterns/) | 1.0.0 | Production | A ready-made vocabulary of regular expressions — dates, numbers, URLs, identifiers, formats. |
+| [`simplibs-text`](https://pypi.org/project/simplibs-text/) | 1.1.0 | Production | Small safe steps that turn one text into another, as plain functions and as pipeline actions. |
+| [`simplibs-markdown`](https://pypi.org/project/simplibs-markdown/) | 1.0.0 | Production | Markdown built from named, validated nodes that write escaped, well-formed text. |
 
-*Status: **Production** = version 1.x, already revised against the simplibs guide. **In upgrade** = working and
-published, still on its way to 1.0.*
+*Status: **Production** = version 1.x, revised against the simplibs guide.*
 
 [▲ Back to top](#-table-of-contents)
 
@@ -59,7 +60,7 @@ file   ◄──  markdown
 | Library | Builds directly on |
 |---------|--------------------|
 | `simplibs-regex` | `exception` |
-| `simplibs-patterns` | `regex` |
+| `simplibs-patterns` | `regex`, `exception` |
 | `simplibs-text` | `regex`, `actions`, `validate`, `types`, `exception` |
 | `simplibs-markdown` | `file` (to write the result atomically), `exception` |
 
@@ -90,7 +91,7 @@ through, belongs to the [paths, files and data](README_SIMPLIBS_FILES_DATA.md) g
 
 Builds regular expressions from small, composable `Regex` objects instead of a raw pattern string. Nodes combine with
 plain Python operators (`+`, `|`); each syntax family `re` supports — quantifiers, groups, lookarounds — collapses into
-one parameterized node, and the whole tree compiles to a real `re.Pattern`.
+one parameterized node, and the whole tree compiles to a real `re.Pattern`. A built node is immutable.
 
 `pip install simplibs-regex` · [PyPI](https://pypi.org/project/simplibs-regex/) · [GitHub](https://github.com/simplibs/simplibs-regex) · builds on `exception`
 
@@ -125,7 +126,7 @@ RegexPattern(Literal("born:") + Literal(" ") + year).search("born: 2026 in Pragu
 | `Anchor`, `AnyCharacter` | element | Zero-width position assertions; the `.` wildcard. |
 | `CharacterType`, `CharacterClass`, `CharacterRange`, `CharacterCode` | element | Built-in classes (`\d`, `\w`), `[...]`, ranges, character-code escapes. |
 | `GroupReference` | element | Backreferences by number or name. |
-| `Flag` | enum | `ASCII`, `IGNORECASE`, `LOCALE`, `MULTILINE`, `DOTALL`, `UNICODE`, `VERBOSE`, with the restrictions `re` enforces. |
+| `Flag` | enum | `ASCII`, `IGNORECASE`, `MULTILINE`, `DOTALL`, `UNICODE`, `VERBOSE`, with the restrictions `re` enforces. |
 | `RegexPattern` | compiler | Compiles a tree once; `search`, `match`, `fullmatch`, `findall`, `finditer`, `sub`, `subn`, `split`. |
 | `assert_pattern` | testing | Checks the exact pattern string a term renders and the texts it must and must not match. |
 
@@ -148,17 +149,16 @@ Full reference: [Regex class](https://github.com/simplibs/simplibs-regex/blob/ma
 
 ## 📚 `simplibs-patterns`
 
-A ready-made vocabulary of regular expressions: named, documented patterns built on `simplibs-regex`. It holds no regex
+A ready-made vocabulary of regular expressions: 307 named, documented terms in twelve domains, built on `simplibs-regex`. It holds no regex
 construction logic of its own — `regex` provides the logic, `patterns` the vocabulary — and it re-exports the 41
-foundational presets of `regex`. Terms are ASCII by default, case-sensitive, and match a *shape*, not a truth: a regex
-cannot check an IBAN check digit or that 31 February does not exist. The structure is a first design, so some names and
-groupings may still change.
+foundational presets of `regex`. Terms are ASCII where the format is ASCII, and match a *shape*, not a truth: a regex
+cannot check an IBAN check digit or that 31 February does not exist.
 
-`pip install simplibs-patterns` · [PyPI](https://pypi.org/project/simplibs-patterns/) · [GitHub](https://github.com/simplibs/simplibs-patterns) · builds on `regex`
+`pip install simplibs-patterns` · [PyPI](https://pypi.org/project/simplibs-patterns/) · [GitHub](https://github.com/simplibs/simplibs-patterns) · builds on `regex`, `exception`
 
 ```python
-from simplibs.patterns.dates import ISO_DATE
-from simplibs.regex.compiler import RegexPattern
+from simplibs.patterns import ISO_DATE
+from simplibs.regex import RegexPattern
 
 RegexPattern(ISO_DATE).search("Released on 2026-09-30.").group()   # -> "2026-09-30"
 ```
@@ -176,7 +176,7 @@ RegexPattern(ISO_DATE).search("Released on 2026-09-30.").group()   # -> "2026-09
 | `addresses` | 9 | Addresses of people and machines | `EMAIL_ADDRESS`, `PHONE_NUMBER`, `POSTAL_CODE` |
 | `communication` | 16 | Email, handles, hashtags, headers | `EMAIL`, `HASHTAG`, `USERNAME`, `MESSAGE_ID` |
 | `web` | 38 | URLs and their parts, domains, HTTP | `URL`, `HTTPS_URL`, `DOMAIN`, `HTTP_METHOD`, `HTTP_STATUS_CODE` |
-| `programming` | 9 | Language-dependent code constructs, chosen with a `Language` enum | `COMMENT`, `STRING_LITERAL`, `KEYWORD`, `IMPORT` |
+| `programming` | 8 | Language-dependent code constructs, chosen with a `Language` enum | `COMMENT`, `STRING_LITERAL`, `KEYWORD`, `IMPORT`, `OPERATOR` |
 
 Inside every domain terms sit in three folders: `pure/` (a named concept), `composed/` (a combination or a factory) and
 `custom/` (a semantic decision such as a range or locale — read its notes). The table lists representative names; every
@@ -267,12 +267,12 @@ print(MarkdownText(doc))
 Escaping is cautious by design (`snake_case` becomes `snake\_case`), nodes do not implement `==` (compare their text), and
 two consecutive lists with the same marker merge in CommonMark renderers.
 
-Full reference: [Markdown class](https://github.com/simplibs/simplibs-markdown/blob/main/docs/README_MARKDOWN_CLASS.md),
-[inline](https://github.com/simplibs/simplibs-markdown/blob/main/docs/README_MARKDOWN_INLINE.md),
-[blocks](https://github.com/simplibs/simplibs-markdown/blob/main/docs/README_MARKDOWN_BLOCKS.md),
-[containers](https://github.com/simplibs/simplibs-markdown/blob/main/docs/README_MARKDOWN_CONTAINERS.md),
-[output](https://github.com/simplibs/simplibs-markdown/blob/main/docs/README_MARKDOWN_OUTPUT.md),
-[presets](https://github.com/simplibs/simplibs-markdown/blob/main/docs/README_MARKDOWN_PRESETS.md).
+Full reference: [Markdown class](https://github.com/simplibs/simplibs-markdown/blob/main/docs/README_BASE_CLASS.md),
+[inline](https://github.com/simplibs/simplibs-markdown/blob/main/docs/README_INLINE.md),
+[blocks](https://github.com/simplibs/simplibs-markdown/blob/main/docs/README_BLOCKS.md),
+[containers](https://github.com/simplibs/simplibs-markdown/blob/main/docs/README_CONTAINERS.md),
+[output](https://github.com/simplibs/simplibs-markdown/blob/main/docs/README_OUTPUT.md),
+[presets](https://github.com/simplibs/simplibs-markdown/blob/main/docs/README_PRESETS.md).
 
 [▲ Back to top](#-table-of-contents)
 

@@ -21,7 +21,8 @@ copy_file("report.txt", "backup/report.txt")                # atomic, keeps perm
 
 Operations that fail explain exactly why through structured cards of
 [`simplibs-exception`](https://pypi.org/project/simplibs-exception/), and the defaults are the safe ones: symlink-aware,
-Windows-aware, atomic writes, nothing silently hidden.
+Windows-aware, atomic writes, nothing silently hidden. `path` and `file` also mark their errors with a class of their own
+(`SimplibsPathError`, `SimplibsFileError`).
 
 ---
 
@@ -42,12 +43,11 @@ Windows-aware, atomic writes, nothing silently hidden.
 
 | Library | Version covered | Status | What it is |
 |---------|-----------------|--------|------------|
-| [`simplibs-path`](https://pypi.org/project/simplibs-path/) | 0.2.0 | In upgrade | Normalize, check, ensure and scan paths and directory trees, without surprises. |
-| [`simplibs-file`](https://pypi.org/project/simplibs-file/) | 0.1.0 | In upgrade | Read, write, copy and inspect file content; writes are atomic by default. |
-| [`simplibs-serialize`](https://pypi.org/project/simplibs-serialize/) | 0.1.1 | In upgrade | Objects out as plain data, typed objects back; the annotation is the schema. |
+| [`simplibs-path`](https://pypi.org/project/simplibs-path/) | 1.0.0 | Production | Normalize, check, ensure and scan paths and directory trees, without surprises. |
+| [`simplibs-file`](https://pypi.org/project/simplibs-file/) | 1.0.1 | Production | Read, write, copy and inspect file content; writes are atomic by default. |
+| [`simplibs-serialize`](https://pypi.org/project/simplibs-serialize/) | 1.0.1 | Production | Objects out as plain data, typed objects back; the annotation is the schema. |
 
-*Status: **Production** = version 1.x, already revised against the simplibs guide. **In upgrade** = working and
-published, still on its way to 1.0.*
+*Status: **Production** = version 1.x, revised against the simplibs guide.*
 
 [▲ Back to top](#-table-of-contents)
 
@@ -108,6 +108,7 @@ scan, so link cycles cannot trap it.
 | Checks | `is_within`, `is_valid_filename` | A symlink-safe path-traversal guard; a name usable on Windows and POSIX. |
 | Ensure | `ensure_dir`, `ensure_file`, `ensure_parent_dir` | Make a state true; each returns the normalized path, so it chains. |
 | Scanners | `collect_paths`, `collect_files`, `collect_dirs`, `iter_paths`, `filter_paths` | Sorted or lazy listings with include and exclude filters. |
+| Shared API | `simplibs.path.shared_api`: five parts that libraries built on `path` can reuse. |
 | Ignore sets | `DEFAULT_IGNORE_NAMES`, `IGNORE_VCS`, `IGNORE_ENV`, `IGNORE_BUILD`, `IGNORE_IDE`, `IGNORE_SYSTEM`, `IGNORE_GENERIC` | What scans skip by default; `IGNORE_GENERIC` (`build`, `dist`, …) is opt-in. |
 | Annotations | `PathLike`, `PathPredicate`, `RecursionDepth` | Validatable types for your own signatures. |
 
@@ -141,10 +142,10 @@ deterministic (UTF-8, `"\n"`, BOM-tolerant reading), and a failure is a structur
 
 | Group | Functions | Description |
 |-------|-----------|-------------|
-| Read | `read_bytes`, `read_text`, `read_lines`, `iter_lines`, `read_json` | Raw bytes, text with `"\n"` endings, a list or lazy stream of lines, parsed JSON with line and column on error. |
+| Read | `read_bytes`, `read_text`, `read_lines`, `iter_lines`, `read_json` | Raw bytes, text with `"\n"` endings, a list or lazy stream of lines, parsed JSON with line and column on error; `NaN` is refused unless allowed, duplicate keys can be. |
 | Write | `write_bytes`, `append_bytes`, `write_text`, `append_text` | Atomic writes and appends; each returns the target `Path`, and the folder is created when missing. |
 | Write | `write_lines`, `write_aggregated`, `write_json` | One item per line, fragments joined by a separator, JSON serialized first and then written. |
-| Operations | `copy_file`, `move_file`, `rename_file`, `delete_file`, `backup_file` | Atomic copy keeping permissions and times, move across folders and devices, delete, backup that never overwrites an older one. |
+| Operations | `copy_file`, `move_file`, `delete_file`, `backup_file` | Atomic copy keeping permissions and times, move or rename across folders and devices, delete, backup that never overwrites an older one. |
 | Inspection | `file_size`, `file_hash`, `is_text_file` | Size in bytes, hex digest read in chunks, a text-or-binary predicate. |
 | Safe writer | `SafeFileWriter`, `IGNORE_DRAFTS` | A context manager that replaces the target only when the block ends without an exception; an ignore set for leftover drafts. |
 | Annotations | `EncodingName`, `EncodingErrors`, `NewlineMode`, `ByteCount`, `TextCollection`, `HashAlgorithm`, `WriterMode` | Validatable types for your own signatures. |
@@ -173,7 +174,8 @@ Full reference: [read](https://github.com/simplibs/simplibs-file/blob/main/docs/
 Turns your objects into plain, JSON-compatible data and builds typed objects back from it, around one idea: **the
 annotation is the schema**. Nothing is guessed on the way out and nothing is silently cast on the way back — a
 dataclass, a `list[date]` or a `dict[Color, Point]` comes back as exactly that, or the library says precisely *where*
-and *why* the data does not fit (`$.servers[2].port`).
+and *why* the data does not fit (`$.servers[2].port`). `NaN` and `Infinity` are refused in JSON unless you allow them, and
+strict reading refuses a repeated key.
 
 `pip install simplibs-serialize` · [PyPI](https://pypi.org/project/simplibs-serialize/) · [GitHub](https://github.com/simplibs/simplibs-serialize) · builds on `file`, `path`, `rules`, `validate`, `actions`, `exception`, `sentinels`
 
